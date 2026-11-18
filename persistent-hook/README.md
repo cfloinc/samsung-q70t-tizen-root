@@ -44,6 +44,13 @@ with `bash -c "$(cat file)"` (content, not exec — so UEP is not involved). Out
 goes to `cmd/out/<name>.txt`, then the job file is deleted. Each job is also
 archived under `cmd/archive/` and logged to `/opt/usr/share/tvroot/rootcmd.log`.
 
+**Do not queue power jobs.** `reboot`, `poweroff`, `halt`, or anything that
+kills the agent never reaches the delete step, so the job stays in `cmd/in` and
+replays on every boot. That boot-looped a Q70T. Run
+[`../tests/agent-crash.sh`](../tests/agent-crash.sh) before any boot-path
+deploy; on v3 it fails, and that failure is the bug. Incident and fix:
+[issue #3](https://github.com/cfloinc/samsung-q70t-tizen-root/issues/3).
+
 **This is a deliberate privilege boundary change.** `cmd` and `cmd/in` are
 `1777` (sticky), and the agent only runs regular, non-symlink job files owned by
 the sdk UID (901 by default). Anything at sdk level can execute commands as
